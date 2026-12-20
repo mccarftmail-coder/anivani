@@ -1,0 +1,6 @@
+{
+  "name": "DubForge Studio",
+  "description": "Anime and donghua Hindi & English dubbing studio with AI demand scouting, locked character voice casting, lip-sync script adaptation, voice synthesis, episode tracking, and SEO management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

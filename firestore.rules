@@ -1,0 +1,266 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'mccarftmail@gmail.com';
+    }
+
+    function isOwnerUid(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function ownsParentSeries(seriesId) {
+      return isAdmin() &&
+        exists(/databases/$(database)/documents/series/$(seriesId));
+    }
+
+    function isValidStringArray(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidUserProfile(data) {
+      return data.uid is string && data.uid == request.auth.uid && data.uid.size() <= 128 &&
+        data.displayName is string && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() <= 180 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSeries(data) {
+      return data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.mediaType in ['anime', 'donghua'] &&
+        data.originCountry is string && data.originCountry.size() <= 60 &&
+        data.releaseYear is int && data.releaseYear >= 1960 && data.releaseYear <= 2040 &&
+        data.synopsis is string && data.synopsis.size() <= 1200 &&
+        data.posterUrl is string && data.posterUrl.size() <= 400 &&
+        data.backdropUrl is string && data.backdropUrl.size() <= 400 &&
+        isValidStringArray(data.genres, 8) &&
+        isValidStringArray(data.targetLanguages, 4) &&
+        data.status in ['queued', 'in_progress', 'completed'] &&
+        data.totalEpisodes is int && data.totalEpisodes >= 1 && data.totalEpisodes <= 2000 &&
+        data.publishedHindiCount is int && data.publishedHindiCount >= 0 && data.publishedHindiCount <= 2000 &&
+        data.publishedEnglishCount is int && data.publishedEnglishCount >= 0 && data.publishedEnglishCount <= 2000 &&
+        data.demandNote is string && data.demandNote.size() <= 400 &&
+        data.officialHindiStatus is string && data.officialHindiStatus.size() <= 80 &&
+        data.officialEnglishStatus is string && data.officialEnglishStatus.size() <= 80 &&
+        data.seoTitle is string && data.seoTitle.size() <= 120 &&
+        data.seoDescription is string && data.seoDescription.size() <= 240 &&
+        isValidStringArray(data.seoKeywords, 12) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCharacterVoice(data, seriesId) {
+      return data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128 &&
+        data.seriesId is string && data.seriesId == seriesId && data.seriesId.size() <= 128 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.role in ['lead', 'supporting', 'narrator'] &&
+        data.voiceActorName is string && data.voiceActorName.size() <= 100 &&
+        data.ttsVoice in ['Puck', 'Charon', 'Kore', 'Fenrir', 'Zephyr'] &&
+        data.stylePrompt is string && data.stylePrompt.size() <= 280 &&
+        data.pitchNote is string && data.pitchNote.size() <= 120 &&
+        data.hindiLocked is bool &&
+        data.englishLocked is bool &&
+        data.firstAppearanceEp is int && data.firstAppearanceEp >= 1 && data.firstAppearanceEp <= 2000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEpisode(data, seriesId) {
+      return data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128 &&
+        data.seriesId is string && data.seriesId == seriesId && data.seriesId.size() <= 128 &&
+        data.number is int && data.number >= 1 && data.number <= 2000 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.durationSec is int && data.durationSec >= 1 && data.durationSec <= 14400 &&
+        data.sourceLabel is string && data.sourceLabel.size() <= 160 &&
+        data.sourceType in ['upload', 'licensed', 'script'] &&
+        data.stage in ['queued', 'scripted', 'lipsync_checked', 'hindi_dubbed', 'english_dubbed', 'published'] &&
+        data.hindiProgress is int && data.hindiProgress >= 0 && data.hindiProgress <= 100 &&
+        data.englishProgress is int && data.englishProgress >= 0 && data.englishProgress <= 100 &&
+        data.lipSyncScore is int && data.lipSyncScore >= 0 && data.lipSyncScore <= 100 &&
+        data.lineCount is int && data.lineCount >= 0 && data.lineCount <= 5000 &&
+        data.seoTitle is string && data.seoTitle.size() <= 120 &&
+        data.seoDescription is string && data.seoDescription.size() <= 240 &&
+        data.videoUrl is string && data.videoUrl.size() <= 600 &&
+        data.hindiVideoUrl is string && data.hindiVideoUrl.size() <= 600 &&
+        data.englishVideoUrl is string && data.englishVideoUrl.size() <= 600 &&
+        data.hindiSubtitleUrl is string && data.hindiSubtitleUrl.size() <= 600 &&
+        data.englishSubtitleUrl is string && data.englishSubtitleUrl.size() <= 600 &&
+        data.thumbnailUrl is string && data.thumbnailUrl.size() <= 600 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDialogueLine(data, seriesId, episodeId) {
+      return data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128 &&
+        data.seriesId is string && data.seriesId == seriesId && data.seriesId.size() <= 128 &&
+        data.episodeId is string && data.episodeId == episodeId && data.episodeId.size() <= 128 &&
+        data.characterId is string && data.characterId.size() <= 128 &&
+        data.characterName is string && data.characterName.size() <= 100 &&
+        data.orderIndex is int && data.orderIndex >= 1 && data.orderIndex <= 5000 &&
+        data.startSec is number && data.startSec >= 0 &&
+        data.endSec is number && data.endSec >= data.startSec &&
+        data.sourceText is string && data.sourceText.size() <= 500 &&
+        data.hindiText is string && data.hindiText.size() <= 500 &&
+        data.englishText is string && data.englishText.size() <= 500 &&
+        data.directionStyle is string && data.directionStyle.size() <= 200 &&
+        data.targetSyllables is int && data.targetSyllables >= 1 && data.targetSyllables <= 200 &&
+        data.hindiSyllables is int && data.hindiSyllables >= 0 && data.hindiSyllables <= 200 &&
+        data.englishSyllables is int && data.englishSyllables >= 0 && data.englishSyllables <= 200 &&
+        data.hindiApproved is bool &&
+        data.englishApproved is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidScoutReport(data) {
+      return data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.mediaType in ['anime', 'donghua'] &&
+        data.originCountry is string && data.originCountry.size() <= 60 &&
+        data.demandRegion is string && data.demandRegion.size() <= 100 &&
+        data.searchDemandNote is string && data.searchDemandNote.size() <= 360 &&
+        data.officialHindiDub is bool &&
+        data.officialEnglishDub is bool &&
+        data.suggestedPriority in ['high', 'medium', 'watch'] &&
+        data.sourceUrl is string && data.sourceUrl.size() <= 400 &&
+        data.addedToQueue is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Users collection (PII strictly owner-only)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwnerUid(userId);
+      allow list: if false;
+      allow create: if isVerified() && isValidId(userId) && isOwnerUid(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt']) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && isOwnerUid(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Public streaming catalog reads; strictly admin-only writes
+    match /series/{seriesId} {
+      allow get: if isValidId(seriesId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(seriesId) &&
+        isValidSeries(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(seriesId) &&
+        isValidSeries(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(seriesId);
+
+      // Voice cast: public read for watch page attribution, admin-only write
+      match /characters/{characterId} {
+        allow get: if isValidId(seriesId) && isValidId(characterId);
+        allow list: if true;
+        allow create: if isAdmin() && isValidId(seriesId) && isValidId(characterId) &&
+          isValidCharacterVoice(incoming(), seriesId) &&
+          ownsParentSeries(seriesId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isAdmin() && isValidId(seriesId) && isValidId(characterId) &&
+          isValidCharacterVoice(incoming(), seriesId) &&
+          ownsParentSeries(seriesId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().seriesId == existing().seriesId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isAdmin() && isValidId(seriesId) && isValidId(characterId);
+      }
+
+      // Episodes: public read for real streaming playback, admin-only write
+      match /episodes/{episodeId} {
+        allow get: if isValidId(seriesId) && isValidId(episodeId);
+        allow list: if true;
+        allow create: if isAdmin() && isValidId(seriesId) && isValidId(episodeId) &&
+          isValidEpisode(incoming(), seriesId) &&
+          ownsParentSeries(seriesId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isAdmin() && isValidId(seriesId) && isValidId(episodeId) &&
+          isValidEpisode(incoming(), seriesId) &&
+          ownsParentSeries(seriesId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().seriesId == existing().seriesId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isAdmin() && isValidId(seriesId) && isValidId(episodeId);
+
+        // Dialogue script lines: strictly admin-only
+        match /lines/{lineId} {
+          allow get, list: if isAdmin();
+          allow create: if isAdmin() && isValidId(seriesId) && isValidId(episodeId) && isValidId(lineId) &&
+            isValidDialogueLine(incoming(), seriesId, episodeId) &&
+            ownsParentSeries(seriesId) &&
+            incoming().createdAt == request.time &&
+            incoming().updatedAt == request.time;
+          allow update: if isAdmin() && isValidId(seriesId) && isValidId(episodeId) && isValidId(lineId) &&
+            isValidDialogueLine(incoming(), seriesId, episodeId) &&
+            ownsParentSeries(seriesId) &&
+            incoming().ownerId == existing().ownerId &&
+            incoming().seriesId == existing().seriesId &&
+            incoming().episodeId == existing().episodeId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time;
+          allow delete: if isAdmin() && isValidId(seriesId) && isValidId(episodeId) && isValidId(lineId);
+        }
+      }
+    }
+
+    // Scout Reports collection: strictly admin-only
+    match /scoutReports/{reportId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidId(reportId) &&
+        isValidScoutReport(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(reportId) &&
+        isValidScoutReport(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(reportId);
+    }
+  }
+}

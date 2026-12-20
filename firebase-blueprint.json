@@ -1,0 +1,256 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Studio member profile storing display name and email (strictly owner-scoped).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "Series": {
+      "title": "Series",
+      "description": "Anime or donghua series tracked for Hindi and English dubbing and SEO.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "mediaType": { "type": "string", "enum": ["anime", "donghua"] },
+        "originCountry": { "type": "string", "maxLength": 60 },
+        "releaseYear": { "type": "integer" },
+        "synopsis": { "type": "string", "maxLength": 1200 },
+        "posterUrl": { "type": "string", "maxLength": 400 },
+        "genres": { "type": "array" },
+        "targetLanguages": { "type": "array" },
+        "status": { "type": "string", "enum": ["queued", "in_progress", "completed"] },
+        "totalEpisodes": { "type": "integer" },
+        "publishedHindiCount": { "type": "integer" },
+        "publishedEnglishCount": { "type": "integer" },
+        "demandNote": { "type": "string", "maxLength": 400 },
+        "officialHindiStatus": { "type": "string", "maxLength": 80 },
+        "officialEnglishStatus": { "type": "string", "maxLength": 80 },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 240 },
+        "seoKeywords": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "slug",
+        "mediaType",
+        "originCountry",
+        "releaseYear",
+        "synopsis",
+        "posterUrl",
+        "genres",
+        "targetLanguages",
+        "status",
+        "totalEpisodes",
+        "publishedHindiCount",
+        "publishedEnglishCount",
+        "demandNote",
+        "officialHindiStatus",
+        "officialEnglishStatus",
+        "seoTitle",
+        "seoDescription",
+        "seoKeywords",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CharacterVoice": {
+      "title": "CharacterVoice",
+      "description": "Locked voice actor profile ensuring consistent voice identity across episodes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seriesId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["lead", "supporting", "narrator"] },
+        "voiceActorName": { "type": "string", "maxLength": 100 },
+        "ttsVoice": { "type": "string", "enum": ["Puck", "Charon", "Kore", "Fenrir", "Zephyr"] },
+        "stylePrompt": { "type": "string", "maxLength": 280 },
+        "pitchNote": { "type": "string", "maxLength": 120 },
+        "hindiLocked": { "type": "boolean" },
+        "englishLocked": { "type": "boolean" },
+        "firstAppearanceEp": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "seriesId",
+        "name",
+        "role",
+        "voiceActorName",
+        "ttsVoice",
+        "stylePrompt",
+        "pitchNote",
+        "hindiLocked",
+        "englishLocked",
+        "firstAppearanceEp",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Episode": {
+      "title": "Episode",
+      "description": "Individual episode production tracker for Hindi & English dubbing.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seriesId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "number": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "durationSec": { "type": "integer" },
+        "sourceLabel": { "type": "string", "maxLength": 160 },
+        "sourceType": { "type": "string", "enum": ["upload", "licensed", "script"] },
+        "stage": {
+          "type": "string",
+          "enum": ["queued", "scripted", "lipsync_checked", "hindi_dubbed", "english_dubbed", "published"]
+        },
+        "hindiProgress": { "type": "integer" },
+        "englishProgress": { "type": "integer" },
+        "lipSyncScore": { "type": "integer" },
+        "lineCount": { "type": "integer" },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "seriesId",
+        "number",
+        "title",
+        "durationSec",
+        "sourceLabel",
+        "sourceType",
+        "stage",
+        "hindiProgress",
+        "englishProgress",
+        "lipSyncScore",
+        "lineCount",
+        "seoTitle",
+        "seoDescription",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DialogueLine": {
+      "title": "DialogueLine",
+      "description": "Timed dialogue cue with lip-sync syllable targets for Hindi and English dubbing.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seriesId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "episodeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "characterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "characterName": { "type": "string", "maxLength": 100 },
+        "orderIndex": { "type": "integer" },
+        "startSec": { "type": "number" },
+        "endSec": { "type": "number" },
+        "sourceText": { "type": "string", "maxLength": 500 },
+        "hindiText": { "type": "string", "maxLength": 500 },
+        "englishText": { "type": "string", "maxLength": 500 },
+        "directionStyle": { "type": "string", "maxLength": 200 },
+        "targetSyllables": { "type": "integer" },
+        "hindiSyllables": { "type": "integer" },
+        "englishSyllables": { "type": "integer" },
+        "hindiApproved": { "type": "boolean" },
+        "englishApproved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "seriesId",
+        "episodeId",
+        "characterId",
+        "characterName",
+        "orderIndex",
+        "startSec",
+        "endSec",
+        "sourceText",
+        "hindiText",
+        "englishText",
+        "directionStyle",
+        "targetSyllables",
+        "hindiSyllables",
+        "englishSyllables",
+        "hindiApproved",
+        "englishApproved",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScoutReport": {
+      "title": "ScoutReport",
+      "description": "Saved demand-scout discovery of undubbed anime or donghua series.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "mediaType": { "type": "string", "enum": ["anime", "donghua"] },
+        "originCountry": { "type": "string", "maxLength": 60 },
+        "demandRegion": { "type": "string", "maxLength": 100 },
+        "searchDemandNote": { "type": "string", "maxLength": 360 },
+        "officialHindiDub": { "type": "boolean" },
+        "officialEnglishDub": { "type": "boolean" },
+        "suggestedPriority": { "type": "string", "enum": ["high", "medium", "watch"] },
+        "sourceUrl": { "type": "string", "maxLength": 400 },
+        "addedToQueue": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "mediaType",
+        "originCountry",
+        "demandRegion",
+        "searchDemandNote",
+        "officialHindiDub",
+        "officialEnglishDub",
+        "suggestedPriority",
+        "addedToQueue",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile document."
+    },
+    "/series/{seriesId}": {
+      "schema": { "$ref": "#/entities/Series" },
+      "description": "Anime and donghua series records owned by a studio member."
+    },
+    "/series/{seriesId}/characters/{characterId}": {
+      "schema": { "$ref": "#/entities/CharacterVoice" },
+      "description": "Locked character voice actor registry scoped to a parent series."
+    },
+    "/series/{seriesId}/episodes/{episodeId}": {
+      "schema": { "$ref": "#/entities/Episode" },
+      "description": "Episode progress records scoped to a parent series."
+    },
+    "/series/{seriesId}/episodes/{episodeId}/lines/{lineId}": {
+      "schema": { "$ref": "#/entities/DialogueLine" },
+      "description": "Timed dialogue cues scoped to a parent episode."
+    },
+    "/scoutReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ScoutReport" },
+      "description": "Demand scout findings saved by the studio member."
+    }
+  }
+}
